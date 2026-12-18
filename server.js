@@ -951,7 +951,9 @@ function httpsEnabled(env = process.env) {
 
 /** subjectAltName du certificat : la machine locale, plus les noms de TLS_HOSTS. */
 function subjectAltNames(extraHosts = "") {
-  const hosts = ["localhost", "127.0.0.1", "::1", os.hostname(), ...extraHosts.split(",")];
+  // Pas de nom d'hôte automatique : dans un conteneur il change à chaque
+  // recréation, ce qui régénérerait le certificat à chaque déploiement.
+  const hosts = ["localhost", "127.0.0.1", "::1", ...extraHosts.split(",")];
   return [...new Set(hosts.map((h) => h.trim()).filter((h) => /^[A-Za-z0-9.:_-]+$/.test(h)))]
     .map((h) => (net.isIP(h) ? `IP:${h}` : `DNS:${h}`))
     .join(",");
