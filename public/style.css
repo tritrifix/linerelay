@@ -1,7 +1,8 @@
 :root {
   --line: #ea619f; /* couleur d'attente ; remplacée par celle de la ligne choisie */
   --ink: #1c2230;
-  --panel: rgba(255, 255, 255, 0.96);
+  --panel: rgba(255, 255, 255, 0.8);
+  --panel-strong: rgba(255, 255, 255, 0.96);
   --shadow: 0 4px 18px rgba(0, 0, 0, 0.18);
 }
 
@@ -501,9 +502,8 @@ body {
   visibility: hidden;
 }
 
-/* Bouton de légende : n'apparaît que lorsque la légende est repliable. */
+/* Bouton de légende : réduit ou rouvre la légende sur tous les écrans. */
 .legend-toggle {
-  display: none;
   position: absolute;
   left: max(12px, env(safe-area-inset-left));
   bottom: max(22px, calc(env(safe-area-inset-bottom) + 12px));
@@ -580,18 +580,10 @@ body {
   }
 }
 @media (max-width: 600px), (max-height: 500px) {
-  .legend-toggle {
-    display: block;
-  }
   .legend {
-    display: none;
-    bottom: calc(max(22px, env(safe-area-inset-bottom) + 12px) + 52px);
     max-height: calc(100dvh - 140px);
     overflow-y: auto;
     font-size: 0.8125rem;
-  }
-  .legend.open {
-    display: grid;
   }
 }
 
@@ -662,5 +654,63 @@ body {
   * {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Panneaux translucides, plus opaques quand on les consulte. */
+#topbar,
+.status,
+.legend,
+.legend-toggle {
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  transition: background-color 0.2s;
+}
+#topbar:hover,
+#topbar:focus-within,
+.status:hover,
+.status:focus-within,
+.legend:hover,
+.legend-toggle:hover {
+  background: var(--panel-strong);
+}
+.legend {
+  display: none;
+  bottom: calc(max(22px, env(safe-area-inset-bottom) + 12px) + 52px);
+}
+.legend.open {
+  display: grid;
+}
+
+/* Barre supérieure réduite : il reste le badge de la ligne et le bouton. */
+.icon-btn {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  font: inherit;
+  font-size: 1.1rem;
+  line-height: 1;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid #d6dae2;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.icon-btn:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+#topbar.collapsed {
+  right: auto;
+}
+#topbar.collapsed #line-select,
+#topbar.collapsed #line-service,
+#topbar.collapsed #delays-toggle {
+  display: none;
+}
+@media (pointer: coarse), (max-width: 600px), (max-height: 500px) {
+  .icon-btn {
+    width: 44px;
+    height: 44px;
   }
 }

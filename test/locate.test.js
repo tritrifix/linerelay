@@ -16,6 +16,7 @@ function element() {
     textContent: "",
     style: {},
     value: "",
+    dataset: {},
     disabled: false,
     attributes: {},
     handlers: {},

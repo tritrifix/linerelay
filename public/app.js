@@ -17,6 +17,8 @@
   // Les boutons de zoom vont en bas à droite : en haut à gauche, leur place
   // par défaut, ils étaient recouverts par la barre de sélection.
   const map = L.map("map", { zoomControl: false }).setView(DIJON, 13);
+  // Une fiche ne doit pas s'ouvrir sous la barre ni sous le statut.
+  L.Popup?.mergeOptions?.({ autoPanPaddingTopLeft: [12, 140] });
   L.control.zoom({ position: "bottomright", zoomInTitle: "Zoomer", zoomOutTitle: "Dézoomer" }).addTo(map);
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
@@ -623,15 +625,48 @@
     control.addTo(map);
   }
 
+  /* --------------------------- panneaux repliables ---------------------- */
+  const LEGEND_KEY = "linerelay.legend";
+  const TOPBAR_KEY = "linerelay.topbar";
+
+  function setLegend(open) {
+    $("legend").classList.toggle("open", open);
+    $("legend-toggle").setAttribute("aria-expanded", open ? "true" : "false");
+  }
+
+  function setTopbar(open) {
+    $("topbar").classList.toggle("collapsed", !open);
+    const button = $("topbar-toggle");
+    const label = open ? "Réduire la barre" : "Afficher la sélection des lignes";
+    button.textContent = open ? "‹" : "›";
+    button.setAttribute("aria-expanded", open ? "true" : "false");
+    button.setAttribute("aria-label", label);
+    button.title = label;
+  }
+
+  function initPanels() {
+    // Sans choix mémorisé, la légende est ouverte seulement sur grand écran.
+    const small = window.matchMedia("(max-width: 600px), (max-height: 500px)").matches;
+    const legend = localStorage.getItem(LEGEND_KEY);
+    setLegend(legend ? legend === "open" : !small);
+    setTopbar(localStorage.getItem(TOPBAR_KEY) !== "closed");
+    $("legend-toggle").addEventListener("click", () => {
+      const open = !$("legend").classList.contains("open");
+      setLegend(open);
+      localStorage.setItem(LEGEND_KEY, open ? "open" : "closed");
+    });
+    $("topbar-toggle").addEventListener("click", () => {
+      const open = $("topbar").classList.contains("collapsed");
+      setTopbar(open);
+      localStorage.setItem(TOPBAR_KEY, open ? "open" : "closed");
+    });
+  }
+
   /* ------------------------------- démarrage ---------------------------- */
   async function init() {
     $("refresh-btn").addEventListener("click", manualRefresh);
     $("delays-toggle").addEventListener("click", toggleDelays);
-    // Légende repliable (bouton visible seulement sur petits écrans, via CSS).
-    $("legend-toggle").addEventListener("click", () => {
-      const open = $("legend").classList.toggle("open");
-      $("legend-toggle").setAttribute("aria-expanded", open ? "true" : "false");
-    });
+    initPanels();
     syncDelaysButton();
     addLocateControl();
     setStatus("stale", "Chargement…");
