@@ -7,17 +7,14 @@ version le [versionnage sémantique](https://semver.org/lang/fr/).
 Un tag Git `vX.Y.Z` publie l'image `ghcr.io/tritrifix/linerelay` sous les tags
 `X.Y.Z`, `X.Y`, `X` et `latest` (voir [docs/DOCKER.md](docs/DOCKER.md)).
 
-## [Non publié]
+## [1.2.0] - 2026-12-18
 
 ### Ajouté
 
-- Menu « Réglages » (⚙) : thème système, clair ou sombre. En sombre, les tuiles OpenStreetMap sont inversées
-  par le navigateur.
+- Menu « Réglages » (⚙) : thème système, clair ou sombre. En sombre, les
+  tuiles OpenStreetMap sont inversées par le navigateur.
 - Légende et barre de sélection réductibles, état mémorisé ; panneaux
   translucides.
-- Les fiches ne s'ouvrent plus sous la barre supérieure.
-- Le statut « À jour » passe en bas de l'écran.
-- La légende ne décrit que ce qui est affiché sur la carte.
 - Bouton « Me localiser » : centre la carte sur la position de l'utilisateur,
   une fois par appui, sans suivi continu (#21).
 - HTTPS intégré, avec certificat autosigné ou fourni (`HTTPS`, `TLS_HOSTS`,
@@ -30,6 +27,9 @@ Un tag Git `vX.Y.Z` publie l'image `ghcr.io/tritrifix/linerelay` sous les tags
 - La sonde de santé vient de l'image (`node server.js --healthcheck`) ; les
   fichiers Compose ajoutent un volume `certs`. Mettez à jour
   `compose.prod.yaml` en même temps que l'image.
+- Les fiches ne s'ouvrent plus sous la barre supérieure.
+- Le statut « À jour » passe en bas de l'écran.
+- La légende ne décrit que ce qui est affiché sur la carte.
 - `Permissions-Policy` autorise la géolocalisation pour l'application seule.
 
 ## [1.1.3] - 2026-12-18
@@ -131,6 +131,7 @@ Première version publiée : carte Leaflet d'une ligne à la fois (tracé, arrê
 prochains passages, véhicules en temps réel), retards, stations de vélos en
 libre-service, image Docker et déploiement par Compose.
 
+[1.2.0]: https://github.com/tritrifix/linerelay/compare/v1.1.3...v1.2.0
 [1.1.3]: https://github.com/tritrifix/linerelay/compare/v1.1.2...v1.1.3
 [1.1.2]: https://github.com/tritrifix/linerelay/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/tritrifix/linerelay/compare/v1.1.0...v1.1.1

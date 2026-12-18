@@ -249,7 +249,7 @@ la vérification de démarrage ni les tags `:1.1`, `:1` et `:latest` du workflow
    aussi garder les deux en parallèle le temps de la bascule, avec `PORT=3001`
    pour le conteneur.
 
-### Passer au HTTPS (versions postérieures à 1.1.3)
+### Passer au HTTPS (à partir de la 1.2.0)
 
 Avant le premier déploiement d'une image en HTTPS :
 
@@ -283,12 +283,12 @@ nécessaire.
 Déployer une version précise, et revenir en arrière si besoin :
 
 ```bash
-export LINERELAY_IMAGE=ghcr.io/tritrifix/linerelay:1.1.3
+export LINERELAY_IMAGE=ghcr.io/tritrifix/linerelay:1.2.0
 docker compose -f compose.prod.yaml up -d
 ```
 
 Pour revenir en arrière, la même commande avec le tag précédent
-(`:1.1.2`). Les versions publiées sont listées dans
+(`:1.1.3`). Les versions publiées sont listées dans
 [CHANGELOG.md](../CHANGELOG.md).
 
 > **Architecture de l'image.** Le workflow publie une image `linux/amd64`, qui
