@@ -7,6 +7,24 @@ version le [versionnage sémantique](https://semver.org/lang/fr/).
 Un tag Git `vX.Y.Z` publie l'image `ghcr.io/tritrifix/linerelay` sous les tags
 `X.Y.Z`, `X.Y`, `X` et `latest` (voir [docs/DOCKER.md](docs/DOCKER.md)).
 
+## [Non publié]
+
+### Ajouté
+
+- Bouton « Me localiser » : centre la carte sur la position de l'utilisateur,
+  une fois par appui, sans suivi continu (#21).
+- HTTPS intégré, avec certificat autosigné ou fourni (`HTTPS`, `TLS_HOSTS`,
+  `TLS_CERT_FILE`, `TLS_KEY_FILE`, `TLS_DIR`).
+
+### Modifié
+
+- **Rupture : le serveur répond en HTTPS par défaut** sur `PORT`. Un reverse
+  proxy existant doit passer son upstream en `https://`, ou définir `HTTPS=0`.
+- La sonde de santé vient de l'image (`node server.js --healthcheck`) ; les
+  fichiers Compose ajoutent un volume `certs`. Mettez à jour
+  `compose.prod.yaml` en même temps que l'image.
+- `Permissions-Policy` autorise la géolocalisation pour l'application seule.
+
 ## [1.1.3] - 2026-12-18
 
 ### Modifié
@@ -106,6 +124,8 @@ Première version publiée : carte Leaflet d'une ligne à la fois (tracé, arrê
 prochains passages, véhicules en temps réel), retards, stations de vélos en
 libre-service, image Docker et déploiement par Compose.
 
+[1.1.3]: https://github.com/tritrifix/linerelay/compare/v1.1.2...v1.1.3
+[1.1.2]: https://github.com/tritrifix/linerelay/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/tritrifix/linerelay/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/tritrifix/linerelay/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/tritrifix/linerelay/releases/tag/v1.0.0

@@ -31,7 +31,7 @@ if [ "${SKIP_APT:-0}" != "1" ]; then
   sudo apt-get upgrade -y
 
   log "Installation des outils de base (curl, git, python3, pip, unzip)…"
-  sudo apt-get install -y curl git python3 python3-pip python3-venv unzip ca-certificates
+  sudo apt-get install -y curl git python3 python3-pip python3-venv unzip ca-certificates openssl
 
   if ! command -v node >/dev/null 2>&1; then
     log "Installation de Node.js 26 LTS via NodeSource…"
@@ -105,7 +105,7 @@ log "Démarrage de l'application…"
 ./start.sh
 
 APP_PORT="${PORT:-$(sed -n 's/^[[:space:]]*PORT[[:space:]]*=[[:space:]]*\([0-9]\{1,5\}\).*/\1/p' .env 2>/dev/null | tail -n1 || true)}"
-log "Terminé. Carte disponible sur http://localhost:${APP_PORT:-3000}"
+log "Terminé. Carte disponible sur https://localhost:${APP_PORT:-3000} (certificat autosigné ; HTTPS=0 dans .env pour HTTP)"
 log "Pour changer de port : modifiez PORT dans .env, puis ./start.sh"
 if [ "${SKIP_CRON:-0}" != "1" ]; then
   log "Le service redémarrera automatiquement à chaque boot (cron @reboot)."

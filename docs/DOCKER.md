@@ -33,7 +33,8 @@ Les deux modes utilisent le même service Compose, `app`, et le même projet,
 | Image | construite sur place, `linerelay:dev` | tirée de GHCR, `ghcr.io/tritrifix/linerelay:latest` par défaut |
 | Code | cinq fichiers montés depuis l'hôte, `node --watch` | figé dans l'image |
 | `NODE_ENV` | `development` | `production` |
-| Système de fichiers | inscriptible | lecture seule, `/tmp` en mémoire (16 Mo) |
+| Système de fichiers | inscriptible | lecture seule, `/tmp` en mémoire (16 Mo), volume `certs` |
+| Adresse | `https://localhost:3000` | `https://<serveur>:3000`, certificat autosigné |
 | Privilèges | ceux par défaut de Docker | `cap_drop: ALL`, `no-new-privileges` |
 | Mémoire | non limitée | 512 Mo |
 | Logs | sortie standard | `json-file`, 3 fichiers de 10 Mo |
@@ -66,8 +67,12 @@ Détails utiles :
   Python par version exacte, et les actions GitHub par SHA. Dependabot
   (`.github/dependabot.yml`) propose les mises à jour chaque semaine ; le
   commit du dépôt de repli se met à jour à la main (voir le `Dockerfile`).
-- **Sonde de santé intégrée** : `HEALTHCHECK` interroge `/api/health` avec
-  Node, sans `curl` ni outil supplémentaire.
+- **Sonde de santé intégrée** : `HEALTHCHECK` lance `node server.js
+  --healthcheck`, qui interroge `/api/health` en HTTPS (ou en HTTP si
+  `HTTPS=0`). Les fichiers Compose s'appuient sur elle.
+- **HTTPS par défaut** sur `PORT`, certificat autosigné dans le volume `certs`.
+  Ajoutez `TLS_HOSTS` pour l'adresse du serveur ; `HTTPS=0` revient au HTTP
+  (voir le README, « HTTPS et « Me localiser » »).
 - **`node_modules` est élagué** par `docker/prune-node-modules.mjs` :
   `gtfs-realtime-bindings` déclare `protobufjs-cli` en dépendance normale, qui
   tire `jsdoc` et toute sa chaîne (`@babel`, `lodash`, `underscore`,
@@ -79,7 +84,7 @@ Détails utiles :
   ce qui serait supprimé sans rien toucher.
 - En production le conteneur tourne en **lecture seule**, sans capacité Linux
   (`cap_drop: ALL`), `no-new-privileges`, avec `/tmp` en mémoire et une limite
-  de 512 Mo de mémoire. L'application n'écrit rien sur disque : son cache et la
+  de 512 Mo de mémoire. L'application n'écrit que son certificat (volume `certs`) ; elle n'écrit rien d'autre sur disque : son cache et la
   mémoire des positions de véhicules vivent dans le processus.
 
 ## Développement local
@@ -106,7 +111,7 @@ de Windows par défaut. Chaque cible a un équivalent portable dans
 | `make build` | `npm run docker:build` | `docker build -t linerelay:dev .` (avec `make`, l'image s'appelle `ghcr.io/tritrifix/linerelay:dev`) |
 | `make deploy` | `npm run docker:deploy` | `docker compose -f compose.prod.yaml pull && … up -d` |
 
-La carte répond sur <http://localhost:3000>. Si ce port est déjà pris :
+La carte répond sur <https://localhost:3000> (certificat autosigné). Si ce port est déjà pris :
 
 ```bash
 PORT=8080 make dev                     # ou : PORT=8080 docker compose up --build
@@ -244,6 +249,20 @@ la vérification de démarrage ni les tags `:1.1`, `:1` et `:latest` du workflow
    aussi garder les deux en parallèle le temps de la bascule, avec `PORT=3001`
    pour le conteneur.
 
+### Passer au HTTPS (versions postérieures à 1.1.3)
+
+Avant le premier déploiement d'une image en HTTPS :
+
+1. Mettez `compose.prod.yaml` à jour (`git pull`) : il déclare le volume
+   `certs` et laisse la sonde de santé à l'image.
+2. Dans `.env`, ajoutez l'adresse du serveur, par exemple
+   `TLS_HOSTS=transports.exemple.lan,192.168.1.10`.
+3. Derrière un reverse proxy, passez l'upstream en `https://`, ou définissez
+   `HTTPS=0`. Un proxy resté en `http://` répond 502.
+
+Pour revenir à la 1.1.3, changez seulement `LINERELAY_IMAGE` : elle sert en
+HTTP, pensez à remettre le proxy en `http://`.
+
 ### À chaque déploiement
 
 ```bash
@@ -286,7 +305,7 @@ Pour revenir en arrière, la même commande avec le tag précédent
 ```bash
 docker compose -f compose.prod.yaml ps        # état et santé
 docker compose -f compose.prod.yaml logs -f   # logs (10 Mo × 3 fichiers max)
-curl -s localhost:3000/api/health             # adaptez si PORT n'est pas 3000
+curl -sk https://localhost:3000/api/health    # adaptez si PORT n'est pas 3000 (HTTPS=0 : http://)
 ```
 
 ## Variables d'environnement
@@ -307,6 +326,7 @@ transmises par `env_file`.
 | `VELODI_FEED_URL`, `VELODI_ORG_ID` | application | couche vélos ; URL vide = désactivée |
 | `GTFS_STATIC_URL` | build et `build:traces` | jeu de données GTFS statique |
 | `RATE_LIMIT_MAX`, `CACHE_MAX_ENTRIES` | application | garde-fous de l'API (défauts `120` par minute et `2000` entrées) |
+| `HTTPS`, `TLS_HOSTS` | application | HTTPS par défaut (`0` : HTTP) ; noms ajoutés au certificat autosigné |
 | `TRUST_PROXY` | application | derrière un reverse proxy : nombre de proxys de confiance, pour limiter le débit par visiteur |
 
 ## Ce que Docker ne reprend pas

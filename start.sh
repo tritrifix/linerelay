@@ -34,6 +34,11 @@ if [ -z "${PORT:-}" ] && [ -f .env ]; then
   PORT="$(sed -n 's/^[[:space:]]*\(export[[:space:]]\{1,\}\)\{0,1\}PORT[[:space:]]*=[[:space:]]*["'"'"']\{0,1\}\([0-9]\{1,5\}\).*/\2/p' .env | tail -n1)"
 fi
 PORT="${PORT:-3000}"
+# Schéma affiché : HTTPS par défaut, HTTP si HTTPS=0 (environnement ou .env).
+if [ -z "${HTTPS:-}" ] && [ -f .env ]; then
+  HTTPS="$(sed -n 's/^[[:space:]]*HTTPS[[:space:]]*=[[:space:]]*["'"'"']\{0,1\}\([A-Za-z0-9]*\).*/\1/p' .env | tail -n1)"
+fi
+case "${HTTPS:-1}" in 0|false|no|off) SCHEME=http ;; *) SCHEME=https ;; esac
 APP_NAME="linerelay"
 # Nom du processus PM2 avant le renommage du projet : encore arrêté ici, pour
 # qu'une installation existante ne garde pas l'ancien processus (et le port)
@@ -81,14 +86,14 @@ case "${1:-start}" in
       sleep 1
       echo "Serveur lancé (PID $(cat "$PID_FILE")). Logs : $LOG_FILE"
     fi
-    echo "→ http://localhost:$PORT"
+    echo "→ $SCHEME://localhost:$PORT"
     # Affiche les adresses LAN courantes (utile si l'IP DHCP change).
     # `|| true` : hors Linux, `ip` n'existe pas et `set -euo pipefail`
     # arrêterait le script juste après un démarrage réussi.
     ips=$(ip -4 -o addr show scope global 2>/dev/null | awk '{print $4}' | cut -d/ -f1 || true)
-    for ip in $ips; do echo "→ http://$ip:$PORT"; done
+    for ip in $ips; do echo "→ $SCHEME://$ip:$PORT"; done
     host=$(hostname -f 2>/dev/null || hostname)
-    [ -n "$host" ] && echo "→ http://$host:$PORT  (si le DNS résout ce nom)"
+    [ -n "$host" ] && echo "→ $SCHEME://$host:$PORT  (si le DNS résout ce nom)"
     ;;
   *)
     echo "Usage: $0 [start|stop|status]" >&2; exit 1 ;;

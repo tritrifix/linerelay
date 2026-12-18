@@ -48,14 +48,9 @@ services:
       - ./public/index.html:/app/public/index.html:ro
       - ./public/style.css:/app/public/style.css:ro
       - ./public/app.js:/app/public/app.js:ro
-    healthcheck:
-      test:
-        - CMD
-        - node
-        - -e
-        - "fetch('http://127.0.0.1:'+(process.env.PORT||3000)+'/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
-      interval: 30s
-      timeout: 5s
-      start_period: 10s
-      retries: 3
+      - certs:/app/certs
+    # Sonde de santé : celle de l'image (HEALTHCHECK du Dockerfile).
     restart: unless-stopped
+
+volumes:
+  certs:

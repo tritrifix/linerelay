@@ -437,6 +437,70 @@ body {
   color: #5a6270;
 }
 
+/* Bouton « Me localiser » et position de l'utilisateur. */
+.leaflet-bar .locate-btn {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  color: var(--ink);
+  background: #fff;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.locate-btn svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.locate-btn:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+.locate-btn.busy {
+  color: #1a73e8;
+  animation: locate-pulse 1s ease-in-out infinite alternate;
+}
+@keyframes locate-pulse {
+  to {
+    opacity: 0.35;
+  }
+}
+.me-marker,
+.lg-me {
+  background: #1a73e8;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #1a73e8;
+}
+.lg-me {
+  width: 12px;
+  height: 12px;
+  box-sizing: border-box;
+}
+.notice {
+  position: absolute;
+  left: 50%;
+  bottom: max(84px, calc(env(safe-area-inset-bottom) + 72px));
+  z-index: 1002;
+  width: max-content;
+  max-width: calc(100vw - 140px);
+  padding: 10px 14px;
+  font-size: 0.875rem;
+  background: var(--panel);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  transform: translateX(-50%);
+}
+.notice:empty,
+.notice:not(.show) {
+  visibility: hidden;
+}
+
 /* Bouton de légende : n'apparaît que lorsque la légende est repliable. */
 .legend-toggle {
   display: none;
@@ -561,7 +625,8 @@ body {
     height: 44px;
     font-size: 1.25rem;
   }
-  .leaflet-container .leaflet-bar a {
+  .leaflet-container .leaflet-bar a,
+  .leaflet-container .leaflet-bar .locate-btn {
     width: 44px;
     height: 44px;
     line-height: 44px;
