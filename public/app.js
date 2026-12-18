@@ -625,6 +625,37 @@
     control.addTo(map);
   }
 
+  /* ------------------------------- thème -------------------------------- */
+  // « auto » suit le réglage de l'appareil ; « light » et « dark » le forcent.
+  const THEME_KEY = "linerelay.theme";
+  const THEMES = {
+    auto: { icon: "◐", label: "Thème : automatique" },
+    light: { icon: "☀", label: "Thème : clair" },
+    dark: { icon: "☾", label: "Thème : sombre" },
+  };
+
+  function initTheme() {
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    let choice = localStorage.getItem(THEME_KEY);
+    if (!THEMES[choice]) choice = "auto";
+    const apply = () => {
+      const dark = choice === "dark" || (choice === "auto" && media.matches);
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+      const button = $("theme-btn");
+      button.textContent = THEMES[choice].icon;
+      button.setAttribute("aria-label", THEMES[choice].label);
+      button.title = THEMES[choice].label;
+    };
+    $("theme-btn").addEventListener("click", () => {
+      const order = Object.keys(THEMES);
+      choice = order[(order.indexOf(choice) + 1) % order.length];
+      localStorage.setItem(THEME_KEY, choice);
+      apply();
+    });
+    media.addEventListener?.("change", apply);
+    apply();
+  }
+
   /* --------------------------- panneaux repliables ---------------------- */
   const LEGEND_KEY = "linerelay.legend";
   const TOPBAR_KEY = "linerelay.topbar";
@@ -666,6 +697,7 @@
   async function init() {
     $("refresh-btn").addEventListener("click", manualRefresh);
     $("delays-toggle").addEventListener("click", toggleDelays);
+    initTheme();
     initPanels();
     syncDelaysButton();
     addLocateControl();

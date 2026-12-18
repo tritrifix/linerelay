@@ -34,7 +34,8 @@ function element() {
   };
 }
 
-function load({ secure = true, geolocation } = {}) {
+function load({ secure = true, geolocation, prefs = {}, dark = false, small = false } = {}) {
+  const stored = { ...prefs };
   const elements = new Map();
   const views = [];
   const drawn = [];
@@ -86,9 +87,13 @@ function load({ secure = true, geolocation } = {}) {
       documentElement: element(),
       addEventListener() {},
     },
-    window: { isSecureContext: secure, addEventListener() {}, matchMedia: () => ({ matches: false }) },
+    window: { isSecureContext: secure, addEventListener() {}, matchMedia: (q) => ({ matches: q.includes("color-scheme") ? dark : small }) },
     navigator: { geolocation },
-    localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+    localStorage: {
+      getItem: (k) => stored[k] ?? null,
+      setItem: (k, v) => (stored[k] = v),
+      removeItem: (k) => delete stored[k],
+    },
     fetch: (url) => (fetched.push(url), new Promise(() => {})),
     setTimeout: () => 1,
     clearTimeout() {},
@@ -98,6 +103,10 @@ function load({ secure = true, geolocation } = {}) {
   vm.runInNewContext(SOURCE, context);
   return {
     click: () => button.handlers.click(),
+    el: (id) => context.document.getElementById(id),
+    press: (id) => context.document.getElementById(id).handlers.click(),
+    theme: () => context.document.documentElement.dataset.theme,
+    stored,
     button: () => button,
     notice: () => context.document.getElementById("notice").textContent,
     views,
@@ -164,4 +173,38 @@ test("page non sécurisée ou navigateur sans géolocalisation : message, aucune
   const missing = load();
   missing.click();
   assert.match(missing.notice(), /ne permet pas/);
+});
+
+test("thème : suit l'appareil, puis bouton clair, sombre, automatique, choix mémorisé", () => {
+  const ui = load({ dark: true });
+  assert.strictEqual(ui.theme(), "dark");
+  ui.press("theme-btn");
+  assert.strictEqual(ui.theme(), "light");
+  assert.strictEqual(ui.stored["linerelay.theme"], "light");
+  ui.press("theme-btn");
+  assert.strictEqual(ui.theme(), "dark");
+  ui.press("theme-btn");
+  assert.strictEqual(ui.stored["linerelay.theme"], "auto");
+  assert.strictEqual(load({ dark: true, prefs: { "linerelay.theme": "light" } }).theme(), "light");
+  assert.strictEqual(load({ prefs: { "linerelay.theme": "inconnu" } }).theme(), "light");
+});
+
+test("légende : ouverte sur grand écran, fermée sur petit, choix mémorisé", () => {
+  const big = load();
+  assert.strictEqual(big.el("legend").classList.contains("open"), true);
+  big.press("legend-toggle");
+  assert.strictEqual(big.stored["linerelay.legend"], "closed");
+  assert.strictEqual(load({ small: true }).el("legend").classList.contains("open"), false);
+  assert.strictEqual(load({ small: true, prefs: { "linerelay.legend": "open" } }).el("legend").classList.contains("open"), true);
+});
+
+test("barre supérieure : réduction et réouverture mémorisées", () => {
+  const ui = load();
+  ui.press("topbar-toggle");
+  assert.strictEqual(ui.el("topbar").classList.contains("collapsed"), true);
+  assert.strictEqual(ui.el("topbar-toggle").attributes["aria-expanded"], "false");
+  const again = load({ prefs: ui.stored });
+  assert.strictEqual(again.el("topbar").classList.contains("collapsed"), true);
+  again.press("topbar-toggle");
+  assert.strictEqual(again.el("topbar").classList.contains("collapsed"), false);
 });
