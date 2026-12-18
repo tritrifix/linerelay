@@ -224,3 +224,24 @@ test("barre supérieure : réduction et réouverture mémorisées", () => {
   again.press("topbar-toggle");
   assert.strictEqual(again.el("topbar").classList.contains("collapsed"), false);
 });
+
+test("légende : seulement ce qui est affiché sur la carte", () => {
+  const shown = (ui) => ["line", "velodi", "me"].filter((k) => ui.el("legend").classList.contains("show-" + k));
+  const geo = fakeGeolocation();
+  const ui = load({ geolocation: geo });
+  assert.deepStrictEqual(shown(ui), []);
+  ui.click();
+  geo.calls[0].ok(POSITION);
+  assert.deepStrictEqual(shown(ui), ["me"]);
+});
+
+test("légende : chaque entrée est rattachée au bon affichage", () => {
+  const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
+  const entries = html.match(/<div data-for="[a-z]+"[\s\S]*?<\/div>/g);
+  const kind = (text) => entries.find((e) => e.includes(text)).match(/data-for="([a-z]+)"/)[1];
+  for (const text of ["lg-line", "lg-stop", "lg-bus", "Flèche pleine", "Flèche creuse", "Sans flèche"]) {
+    assert.strictEqual(kind(text), "line", text);
+  }
+  assert.strictEqual(kind("lg-velodi"), "velodi");
+  assert.strictEqual(kind("lg-me"), "me");
+});

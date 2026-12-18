@@ -227,10 +227,17 @@
   }
 
   /* --------------------------- sélection ligne -------------------------- */
+  // La légende ne décrit que ce qui est sur la carte.
+  function showInLegend(kind, shown) {
+    $("legend").classList.toggle("show-" + kind, shown);
+  }
+
   async function selectLine(lineId) {
     const seq = ++selectSeq;
     openStopId = null;
     velodiActive = false;
+    showInLegend("line", Boolean(lineId) && lineId !== VELODI_VALUE);
+    showInLegend("velodi", lineId === VELODI_VALUE);
     $("delays-toggle").hidden = lineId === VELODI_VALUE; // sans objet pour les stations vélo
     routeLayer.clearLayers();
     stopLayer.clearLayers();
@@ -583,6 +590,7 @@
     })
       .bindPopup('<div class="popup-title">Ma position</div><div class="popup-foot">précision : environ ' + accuracy + " m</div>")
       .addTo(meLayer);
+    showInLegend("me", true);
     map.setView(here, Math.max(map.getZoom(), 15));
   }
 

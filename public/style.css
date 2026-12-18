@@ -829,3 +829,18 @@ body {
 .menu small {
   color: var(--muted);
 }
+
+/* Entrées de légende : visibles seulement si l'élément est sur la carte. */
+.legend [data-for] {
+  display: none;
+}
+.legend.show-line [data-for="line"],
+.legend.show-velodi [data-for="velodi"],
+.legend.show-me [data-for="me"] {
+  display: block;
+}
+.legend:not(.show-line, .show-velodi, .show-me) .lg-note {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
