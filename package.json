@@ -18,15 +18,7 @@
   "engines": {
     "node": ">=24.22.3"
   },
-  "keywords": [
-    "divia",
-    "dijon",
-    "gtfs-rt",
-    "navitia",
-    "leaflet",
-    "bus",
-    "temps-reel"
-  ],
+  "keywords": ["divia", "dijon", "gtfs-rt", "navitia", "leaflet", "bus", "temps-reel"],
   "license": "ISC",
   "dependencies": {
     "divia-api": "^3.0.4",
