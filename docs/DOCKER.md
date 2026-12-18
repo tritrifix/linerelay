@@ -33,7 +33,8 @@ Les deux modes utilisent le même service Compose, `app`, et le même projet,
 | Image | construite sur place, `linerelay:dev` | tirée de GHCR, `ghcr.io/tritrifix/linerelay:latest` par défaut |
 | Code | cinq fichiers montés depuis l'hôte, `node --watch` | figé dans l'image |
 | `NODE_ENV` | `development` | `production` |
-| Système de fichiers | inscriptible | lecture seule, `/tmp` en mémoire (16 Mo) |
+| Système de fichiers | inscriptible | lecture seule, `/tmp` en mémoire (16 Mo), volume `certs` |
+| Adresse | `https://localhost:3000` | `https://<serveur>:3000`, certificat autosigné |
 | Privilèges | ceux par défaut de Docker | `cap_drop: ALL`, `no-new-privileges` |
 | Mémoire | non limitée | 512 Mo |
 | Logs | sortie standard | `json-file`, 3 fichiers de 10 Mo |
@@ -248,6 +249,20 @@ la vérification de démarrage ni les tags `:1.1`, `:1` et `:latest` du workflow
    aussi garder les deux en parallèle le temps de la bascule, avec `PORT=3001`
    pour le conteneur.
 
+### Passer au HTTPS (versions postérieures à 1.1.3)
+
+Avant le premier déploiement d'une image en HTTPS :
+
+1. Mettez `compose.prod.yaml` à jour (`git pull`) : il déclare le volume
+   `certs` et laisse la sonde de santé à l'image.
+2. Dans `.env`, ajoutez l'adresse du serveur, par exemple
+   `TLS_HOSTS=transports.exemple.lan,192.168.1.10`.
+3. Derrière un reverse proxy, passez l'upstream en `https://`, ou définissez
+   `HTTPS=0`. Un proxy resté en `http://` répond 502.
+
+Pour revenir à la 1.1.3, changez seulement `LINERELAY_IMAGE` : elle sert en
+HTTP, pensez à remettre le proxy en `http://`.
+
 ### À chaque déploiement
 
 ```bash
@@ -290,7 +305,7 @@ Pour revenir en arrière, la même commande avec le tag précédent
 ```bash
 docker compose -f compose.prod.yaml ps        # état et santé
 docker compose -f compose.prod.yaml logs -f   # logs (10 Mo × 3 fichiers max)
-curl -s localhost:3000/api/health             # adaptez si PORT n'est pas 3000
+curl -sk https://localhost:3000/api/health    # adaptez si PORT n'est pas 3000 (HTTPS=0 : http://)
 ```
 
 ## Variables d'environnement

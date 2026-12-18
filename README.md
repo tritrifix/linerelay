@@ -8,6 +8,8 @@ Toutes les lignes (bus et tram) sont disponibles, mais la carte n'en affiche
 **qu'une seule à la fois**, choisie dans un menu déroulant. Ce choix limite le
 nombre de requêtes, évite les superpositions de tracés et les artefacts
 d'affichage. Une couche optionnelle montre les stations de vélos en libre-service.
+Le bouton « Me localiser » place votre position sur la carte, à la demande
+(voir [HTTPS et « Me localiser »](#https-et--me-localiser-)).
 
 Chaque véhicule en mouvement porte une **flèche de sens de marche**, et sa
 fiche indique sa destination et son cap en toutes lettres. La flèche est creuse
@@ -81,7 +83,7 @@ fournisseur de flux sans toucher au code. Toutes ont une valeur par défaut.
 
 | Variable | Rôle |
 |---|---|
-| `PORT` | port d'écoute du serveur HTTP (défaut `3000`), voir [Changer le port](#changer-le-port) |
+| `PORT` | port d'écoute du serveur, HTTPS par défaut (défaut `3000`), voir [Changer le port](#changer-le-port) |
 | `VEHICLE_FEED_URL` | flux GTFS-RT « vehicle position » |
 | `TRIPUPDATE_FEED_URL` | flux GTFS-RT « trip update » (retards, arrêts supprimés) |
 | `VELODI_FEED_URL` | API de disponibilité des vélos en libre-service ; vide = couche désactivée |
@@ -151,6 +153,20 @@ Derrière un reverse proxy, deux possibilités :
   défaut) ;
 - ou `HTTPS=0`, et le proxy termine seul le TLS. Le visiteur doit rester en
   `https://`, sans quoi le navigateur refuse la localisation.
+
+Bon à savoir sur le certificat autosigné :
+
+- **Adresses.** Il couvre `localhost`, `127.0.0.1` et `::1`. Ajoutez dans
+  `TLS_HOSTS` le nom ou l'adresse par lesquels vous joignez le serveur, puis
+  relancez-le.
+- **Port.** Un certificat ne contient pas de port : changer `PORT` ne le
+  modifie pas. Le navigateur, lui, voit un autre site et peut redemander
+  d'accepter le certificat et d'autoriser la localisation.
+- **Durée.** Il vaut 397 jours et n'est renouvelé qu'**au démarrage**, quand il
+  lui reste moins d'un jour : redémarrez le serveur au moins une fois par an.
+- **Votre certificat.** Avec Docker, montez les deux fichiers dans le
+  conteneur et donnez à `TLS_CERT_FILE` et `TLS_KEY_FILE` leur chemin **dans le
+  conteneur** ; ils doivent être lisibles par l'utilisateur `node` (uid 1000).
 
 ## Lancement et exploitation
 
@@ -235,7 +251,9 @@ linerelay/
 ├── tools/build_traces.py  génère public/traces.json depuis le GTFS statique
 ├── test/
 │   ├── server.test.js     tests unitaires et HTTP, sources simulées
-│   └── heading.test.js    cap des véhicules : calcul, index, réponse HTTP
+│   ├── heading.test.js    cap des véhicules : calcul, index, réponse HTTP
+│   ├── https.test.js      certificat, démarrage, sonde de santé
+│   └── locate.test.js     bouton « Me localiser », DOM et Leaflet factices
 ├── public/
 │   ├── index.html         page + menu déroulant + légende + Leaflet (CDN)
 │   ├── style.css
