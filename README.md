@@ -12,7 +12,7 @@ Le bouton « Me localiser » place votre position sur la carte, à la demande
 (voir [HTTPS et « Me localiser »](#https-et--me-localiser-)).
 
 La légende et la barre de sélection se réduisent pour dégager la carte. Le
-thème (automatique, clair ou sombre) se choisit près du statut ; ces réglages
+thème (système, clair ou sombre) se choisit dans le menu « Réglages » (⚙) ; ces réglages
 sont mémorisés dans le navigateur.
 
 Chaque véhicule en mouvement porte une **flèche de sens de marche**, et sa

@@ -41,6 +41,7 @@ function load({ secure = true, geolocation, prefs = {}, dark = false, small = fa
   const drawn = [];
   const fetched = [];
   let button;
+  let menuButton;
 
   const layer = (kind, args) => {
     const self = new Proxy(
@@ -52,6 +53,7 @@ function load({ secure = true, geolocation, prefs = {}, dark = false, small = fa
           if (name === "clearLayers") return () => ((drawn.length = 0), self);
           if (name === "setView") return (...a) => (views.push(a), self);
           if (name === "getZoom") return () => 13;
+          if (name === "on") return () => self;
           return () => self;
         },
       }
@@ -65,9 +67,10 @@ function load({ secure = true, geolocation, prefs = {}, dark = false, small = fa
         return control;
       },
       DomUtil: {
-        create: (tag) => {
+        create: (tag, className) => {
           const el = element();
-          if (tag === "button") button = el;
+          if (className === "locate-btn") button = el;
+          if (className === "menu-btn") menuButton = el;
           return el;
         },
       },
@@ -105,6 +108,8 @@ function load({ secure = true, geolocation, prefs = {}, dark = false, small = fa
     click: () => button.handlers.click(),
     el: (id) => context.document.getElementById(id),
     press: (id) => context.document.getElementById(id).handlers.click(),
+    menuButton: () => menuButton,
+    choose: (value) => context.document.getElementById("theme-" + value).handlers.change(),
     theme: () => context.document.documentElement.dataset.theme,
     stored,
     button: () => button,
@@ -175,18 +180,29 @@ test("page non sécurisée ou navigateur sans géolocalisation : message, aucune
   assert.match(missing.notice(), /ne permet pas/);
 });
 
-test("thème : suit l'appareil, puis bouton clair, sombre, automatique, choix mémorisé", () => {
+test("thème : système par défaut, puis choix clair ou sombre mémorisé", () => {
   const ui = load({ dark: true });
   assert.strictEqual(ui.theme(), "dark");
-  ui.press("theme-btn");
+  assert.strictEqual(ui.el("theme-auto").checked, true);
+  ui.choose("light");
   assert.strictEqual(ui.theme(), "light");
   assert.strictEqual(ui.stored["linerelay.theme"], "light");
-  ui.press("theme-btn");
+  ui.choose("auto");
   assert.strictEqual(ui.theme(), "dark");
-  ui.press("theme-btn");
-  assert.strictEqual(ui.stored["linerelay.theme"], "auto");
-  assert.strictEqual(load({ dark: true, prefs: { "linerelay.theme": "light" } }).theme(), "light");
+  const again = load({ prefs: { "linerelay.theme": "dark" } });
+  assert.strictEqual(again.theme(), "dark");
+  assert.strictEqual(again.el("theme-dark").checked, true);
   assert.strictEqual(load({ prefs: { "linerelay.theme": "inconnu" } }).theme(), "light");
+});
+
+test("menu des réglages : fermé au départ, ouvert puis refermé par son bouton", () => {
+  const ui = load();
+  assert.strictEqual(ui.el("menu").hidden, true);
+  ui.menuButton().handlers.click();
+  assert.strictEqual(ui.el("menu").hidden, false);
+  assert.strictEqual(ui.menuButton().attributes["aria-expanded"], "true");
+  ui.menuButton().handlers.click();
+  assert.strictEqual(ui.el("menu").hidden, true);
 });
 
 test("légende : ouverte sur grand écran, fermée sur petit, choix mémorisé", () => {

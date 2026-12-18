@@ -70,8 +70,7 @@ body {
   border-radius: 999px;
   box-shadow: var(--shadow);
   font-weight: 600;
-  /* Ne passe jamais sous le panneau de statut (à droite) ni hors de l'écran. */
-  max-width: calc(100vw - 24px - 270px);
+  max-width: calc(100vw - 24px);
 }
 .badge {
   background: var(--line);
@@ -139,17 +138,20 @@ body {
 /* Indicateur de statut (haut droite) */
 .status {
   position: absolute;
-  top: 12px;
-  right: 12px;
+  left: 50%;
+  bottom: max(22px, calc(env(safe-area-inset-bottom) + 12px));
+  transform: translateX(-50%);
+  white-space: nowrap;
   z-index: 1000;
   display: flex;
   align-items: center;
   gap: 10px;
   background: var(--panel);
-  padding: 8px 14px;
-  border-radius: 12px;
+  padding: 6px 8px 6px 14px;
+  border-radius: 999px;
   box-shadow: var(--shadow);
-  max-width: 70vw;
+  max-width: calc(100vw - 24px);
+  font-size: 0.875rem;
 }
 .status .dot {
   width: 11px;
@@ -557,10 +559,6 @@ body {
   top: max(12px, env(safe-area-inset-top));
   left: max(12px, env(safe-area-inset-left));
 }
-.status {
-  top: max(12px, env(safe-area-inset-top));
-  right: max(12px, env(safe-area-inset-right));
-}
 .legend {
   left: max(12px, env(safe-area-inset-left));
   bottom: max(22px, calc(env(safe-area-inset-bottom) + 12px));
@@ -573,11 +571,6 @@ body {
     right: max(12px, env(safe-area-inset-right));
     max-width: none;
   }
-  .status {
-    top: calc(max(12px, env(safe-area-inset-top)) + 64px);
-    max-width: calc(100vw - 24px);
-    padding: 6px 12px;
-  }
 }
 
 /* Téléphone : légende repliée dans une feuille basse, boutons et champs
@@ -589,11 +582,6 @@ body {
   #topbar {
     gap: 8px;
     padding-right: 8px;
-  }
-  .status {
-    left: max(12px, env(safe-area-inset-left));
-    right: auto;
-    top: calc(max(12px, env(safe-area-inset-top)) + 68px);
   }
 }
 @media (max-width: 600px), (max-height: 500px) {
@@ -609,13 +597,7 @@ body {
 @media (max-height: 500px) {
   #topbar {
     right: auto;
-    max-width: calc(100% - 330px);
-  }
-  .status {
-    top: max(12px, env(safe-area-inset-top));
-    left: auto;
-    right: max(12px, env(safe-area-inset-right));
-    max-width: 300px;
+    max-width: calc(100% - 24px);
   }
 }
 
@@ -768,4 +750,82 @@ body {
 [data-theme="dark"] .lg-dir.est path {
   fill: #1c2230;
   stroke: #fff;
+}
+
+/* Téléphone : le statut passe au-dessus du bouton de légende. */
+@media (max-width: 700px) {
+  .status {
+    left: max(12px, env(safe-area-inset-left));
+    bottom: calc(max(22px, env(safe-area-inset-bottom) + 12px) + 52px);
+    max-width: calc(100vw - 90px);
+    transform: none;
+  }
+  .legend {
+    bottom: calc(max(22px, env(safe-area-inset-bottom) + 12px) + 112px);
+    max-height: calc(100dvh - 210px);
+    z-index: 1001;
+  }
+  .notice {
+    bottom: calc(max(22px, env(safe-area-inset-bottom) + 12px) + 112px);
+  }
+}
+
+/* Bouton et panneau des réglages. */
+.leaflet-bar .menu-btn {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  font-size: 1.25rem;
+  color: var(--ink);
+  background: var(--surface);
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.menu-btn:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+@media (pointer: coarse), (max-width: 600px), (max-height: 500px) {
+  .leaflet-container .leaflet-bar .menu-btn {
+    width: 44px;
+    height: 44px;
+  }
+}
+.menu {
+  position: absolute;
+  right: calc(max(10px, env(safe-area-inset-right)) + 56px);
+  bottom: max(22px, calc(env(safe-area-inset-bottom) + 12px));
+  z-index: 1003;
+  width: min(230px, calc(100vw - 90px));
+  padding: 12px 14px;
+  background: var(--panel-strong);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+.menu h2 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+.menu fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.menu legend {
+  padding: 0;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.menu label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  cursor: pointer;
+}
+.menu small {
+  color: var(--muted);
 }

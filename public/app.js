@@ -18,7 +18,7 @@
   // par défaut, ils étaient recouverts par la barre de sélection.
   const map = L.map("map", { zoomControl: false }).setView(DIJON, 13);
   // Une fiche ne doit pas s'ouvrir sous la barre ni sous le statut.
-  L.Popup?.mergeOptions?.({ autoPanPaddingTopLeft: [12, 140] });
+  L.Popup?.mergeOptions?.({ autoPanPaddingTopLeft: [12, 80], autoPanPaddingBottomRight: [12, 90] });
   L.control.zoom({ position: "bottomright", zoomInTitle: "Zoomer", zoomOutTitle: "Dézoomer" }).addTo(map);
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
@@ -628,32 +628,59 @@
   /* ------------------------------- thème -------------------------------- */
   // « auto » suit le réglage de l'appareil ; « light » et « dark » le forcent.
   const THEME_KEY = "linerelay.theme";
-  const THEMES = {
-    auto: { icon: "◐", label: "Thème : automatique" },
-    light: { icon: "☀", label: "Thème : clair" },
-    dark: { icon: "☾", label: "Thème : sombre" },
-  };
+  const THEMES = ["auto", "light", "dark"];
 
   function initTheme() {
     const media = window.matchMedia("(prefers-color-scheme: dark)");
     let choice = localStorage.getItem(THEME_KEY);
-    if (!THEMES[choice]) choice = "auto";
+    if (!THEMES.includes(choice)) choice = "auto";
     const apply = () => {
       const dark = choice === "dark" || (choice === "auto" && media.matches);
       document.documentElement.dataset.theme = dark ? "dark" : "light";
-      const button = $("theme-btn");
-      button.textContent = THEMES[choice].icon;
-      button.setAttribute("aria-label", THEMES[choice].label);
-      button.title = THEMES[choice].label;
     };
-    $("theme-btn").addEventListener("click", () => {
-      const order = Object.keys(THEMES);
-      choice = order[(order.indexOf(choice) + 1) % order.length];
-      localStorage.setItem(THEME_KEY, choice);
-      apply();
-    });
+    for (const value of THEMES) {
+      const radio = $("theme-" + value);
+      radio.checked = value === choice;
+      radio.addEventListener("change", () => {
+        choice = value;
+        localStorage.setItem(THEME_KEY, choice);
+        apply();
+      });
+    }
     media.addEventListener?.("change", apply);
     apply();
+  }
+
+  /* ------------------------------ réglages ------------------------------ */
+  let menuButton = null;
+
+  function setMenu(open) {
+    $("menu").hidden = !open;
+    menuButton.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+
+  function addMenuControl() {
+    const control = L.control({ position: "bottomright" });
+    control.onAdd = () => {
+      const bar = L.DomUtil.create("div", "leaflet-bar menu-control");
+      menuButton = L.DomUtil.create("button", "menu-btn", bar);
+      menuButton.type = "button";
+      menuButton.title = "Réglages";
+      menuButton.setAttribute("aria-label", "Réglages");
+      menuButton.setAttribute("aria-controls", "menu");
+      menuButton.textContent = "⚙";
+      L.DomEvent.disableClickPropagation(bar);
+      L.DomEvent.on(menuButton, "click", () => setMenu($("menu").hidden));
+      return bar;
+    };
+    control.addTo(map);
+    setMenu(false);
+    map.on("click", () => setMenu(false));
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || $("menu").hidden) return;
+      setMenu(false);
+      menuButton.focus();
+    });
   }
 
   /* --------------------------- panneaux repliables ---------------------- */
@@ -701,6 +728,7 @@
     initPanels();
     syncDelaysButton();
     addLocateControl();
+    addMenuControl(); // ajouté après : placé au-dessus
     setStatus("stale", "Chargement…");
     let savedId;
     try {

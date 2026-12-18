@@ -40,8 +40,17 @@
         <strong id="status-label" role="status">Connexion…</strong>
         <small id="status-time">—</small>
       </div>
-      <button id="theme-btn" class="icon-btn" type="button" aria-label="Thème : automatique" title="Thème : automatique">◐</button>
       <button id="refresh-btn" type="button" title="Actualiser les positions maintenant" aria-label="Actualiser maintenant">↻</button>
+    </div>
+
+    <div id="menu" class="menu" role="dialog" aria-labelledby="menu-title" hidden>
+      <h2 id="menu-title">Réglages</h2>
+      <fieldset>
+        <legend>Thème</legend>
+        <label><input type="radio" name="theme" id="theme-auto" value="auto" /> Système <small>suit l'appareil</small></label>
+        <label><input type="radio" name="theme" id="theme-light" value="light" /> Clair</label>
+        <label><input type="radio" name="theme" id="theme-dark" value="dark" /> Sombre</label>
+      </fieldset>
     </div>
 
     <div id="notice" class="notice" role="alert"></div>

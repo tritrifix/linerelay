@@ -11,12 +11,12 @@ Un tag Git `vX.Y.Z` publie l'image `ghcr.io/tritrifix/linerelay` sous les tags
 
 ### Ajouté
 
-- Thème clair ou sombre : automatique selon l'appareil, ou choisi avec le
-  bouton près du statut. En sombre, les tuiles OpenStreetMap sont inversées
+- Menu « Réglages » (⚙) : thème système, clair ou sombre. En sombre, les tuiles OpenStreetMap sont inversées
   par le navigateur.
 - Légende et barre de sélection réductibles, état mémorisé ; panneaux
   translucides.
 - Les fiches ne s'ouvrent plus sous la barre supérieure.
+- Le statut « À jour » passe en bas de l'écran.
 - Bouton « Me localiser » : centre la carte sur la position de l'utilisateur,
   une fois par appui, sans suivi continu (#21).
 - HTTPS intégré, avec certificat autosigné ou fourni (`HTTPS`, `TLS_HOSTS`,
