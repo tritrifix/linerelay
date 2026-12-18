@@ -7,6 +7,18 @@ version le [versionnage sémantique](https://semver.org/lang/fr/).
 Un tag Git `vX.Y.Z` publie l'image `ghcr.io/tritrifix/linerelay` sous les tags
 `X.Y.Z`, `X.Y`, `X` et `latest` (voir [docs/DOCKER.md](docs/DOCKER.md)).
 
+## [Non publié]
+
+### Modifié
+
+- Dépendances Python du repli GTFS-RT : `protobuf` 7.37.0, `certifi`
+  2026.11.20, `charset-normalizer` 3.5.3, `idna` 3.22.
+- Actions GitHub : `docker/build-push-action` 7.4.0, `actions/setup-node` 7.2.0.
+- **Version minimale de Node portée de 22 à 24.22.3** (`engines`), exigée par
+  `gtfs-realtime-bindings` 3.0.0. La CI teste Node 24.22.3, 24 et 26.
+- `gtfs-realtime-bindings` (npm) 3.0.0.
+- Image Docker : `node:26-bookworm-slim` actualisée (Node 26.15.1).
+
 ## [1.1.2] - 2026-11-15
 
 ### Modifié
