@@ -25,7 +25,7 @@ Version courante : **1.1.2** — voir le [journal des modifications](CHANGELOG.m
 
 | Couche | Technologies |
 |---|---|
-| Backend | Node.js ≥ 18, Express 5 |
+| Backend | Node.js ≥ 24.22.3 (26 LTS recommandée), Express 5 |
 | Données temps réel | `gtfs-realtime-bindings` (décodage protobuf GTFS-RT), `divia-api` (proxy Navitia) |
 | Tracés | Python 3 (stdlib uniquement), GTFS statique |
 | Frontend | JavaScript vanilla, Leaflet 1.9.4 (CDN), fonds de carte OpenStreetMap |
@@ -152,7 +152,7 @@ make test        # les deux
 
 Les sources externes sont remplacées par des doublures : la suite tourne hors
 ligne, en moins d'une seconde. Elle est lancée par GitHub Actions à chaque
-push sur `main` et à chaque pull request vers `main`, sous Node 22, 24 et 26.
+push sur `main` et à chaque pull request vers `main`, sous Node 24.22.3 (minimum), 24 et 26.
 
 ## API HTTP
 
