@@ -61,3 +61,6 @@ coverage/
 *~
 .DS_Store
 Thumbs.db
+
+# Certificat autosigné généré au démarrage (clé privée).
+certs/

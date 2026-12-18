@@ -548,6 +548,81 @@
     btn.disabled = false;
   }
 
+  /* ----------------------------- me localiser --------------------------- */
+  // Position demandée une fois par clic, sans suivi continu. Elle reste dans
+  // le navigateur : rien n'est envoyé au serveur.
+  const meLayer = L.layerGroup().addTo(map);
+  let locateButton = null;
+  let noticeTimer = null;
+
+  function notice(text) {
+    const el = $("notice");
+    el.textContent = text;
+    el.classList.add("show");
+    clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(() => el.classList.remove("show"), 6000);
+  }
+
+  function setLocating(busy) {
+    locateButton.classList.toggle("busy", busy);
+    locateButton.setAttribute("aria-busy", busy ? "true" : "false");
+  }
+
+  function showPosition({ coords }) {
+    setLocating(false);
+    const here = [coords.latitude, coords.longitude];
+    const accuracy = Math.round(coords.accuracy);
+    meLayer.clearLayers();
+    L.circle(here, { radius: coords.accuracy, color: "#1a73e8", weight: 1, fillOpacity: 0.12, interactive: false }).addTo(meLayer);
+    L.marker(here, {
+      icon: L.divIcon({ className: "me-marker", iconSize: [18, 18] }),
+      title: "Ma position",
+      zIndexOffset: 1000,
+    })
+      .bindPopup('<div class="popup-title">Ma position</div><div class="popup-foot">précision : environ ' + accuracy + " m</div>")
+      .addTo(meLayer);
+    map.setView(here, Math.max(map.getZoom(), 15));
+  }
+
+  function showPositionError(error) {
+    setLocating(false);
+    const messages = {
+      1: "Localisation refusée : autorisez-la dans les réglages du navigateur.",
+      2: "Position indisponible pour le moment.",
+      3: "La localisation a pris trop de temps, réessayez.",
+    };
+    notice(messages[error.code] || messages[2]);
+  }
+
+  function locateMe() {
+    if (!window.isSecureContext) return notice("La localisation exige une adresse en https://.");
+    if (!navigator.geolocation) return notice("Ce navigateur ne permet pas la localisation.");
+    if (locateButton.classList.contains("busy")) return;
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(showPosition, showPositionError, {
+      enableHighAccuracy: true,
+      timeout: 10000,
+      maximumAge: 30000,
+    });
+  }
+
+  function addLocateControl() {
+    const control = L.control({ position: "bottomright" });
+    control.onAdd = () => {
+      const bar = L.DomUtil.create("div", "leaflet-bar locate-control");
+      locateButton = L.DomUtil.create("button", "locate-btn", bar);
+      locateButton.type = "button";
+      locateButton.title = "Me localiser";
+      locateButton.setAttribute("aria-label", "Me localiser");
+      locateButton.innerHTML =
+        '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>';
+      L.DomEvent.disableClickPropagation(bar);
+      L.DomEvent.on(locateButton, "click", locateMe);
+      return bar;
+    };
+    control.addTo(map);
+  }
+
   /* ------------------------------- démarrage ---------------------------- */
   async function init() {
     $("refresh-btn").addEventListener("click", manualRefresh);
@@ -558,6 +633,7 @@
       $("legend-toggle").setAttribute("aria-expanded", open ? "true" : "false");
     });
     syncDelaysButton();
+    addLocateControl();
     setStatus("stale", "Chargement…");
     let savedId;
     try {

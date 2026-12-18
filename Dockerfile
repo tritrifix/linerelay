@@ -103,15 +103,18 @@ COPY --from=assets /build/divia-scripts/ ./divia-scripts/
 # L'image node fournit déjà l'utilisateur `node` (uid 1000). Les fichiers
 # restent la propriété de root : l'application les lit mais ne peut pas les
 # modifier, et on évite une couche de `chown` sur tout node_modules.
+# Seul dossier inscriptible : le certificat autosigné (volume en Compose).
+RUN mkdir certs && chown node:node certs
+
 USER node
 
 # Port par défaut de l'image, surchargeable au lancement :
-#   docker run -e PORT=8080 -p 8080:8080 linerelay
+#   docker run -e PORT=8080 -p 8080:8080 linerelay   (HTTPS ; -e HTTPS=0 pour HTTP)
 # EXPOSE est purement déclaratif : il documente 3000 sans figer PORT.
 EXPOSE 3000
 
 # La sonde interroge l'application elle-même ; aucun outil externe requis.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-  CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||3000)+'/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+  CMD ["node", "server.js", "--healthcheck"]
 
 CMD ["node", "server.js"]

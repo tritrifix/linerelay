@@ -18,7 +18,12 @@
  */
 const path = require("path");
 const fs = require("fs");
-const { spawn } = require("child_process");
+const { spawn, execFileSync } = require("child_process");
+const http = require("http");
+const https = require("https");
+const net = require("net");
+const os = require("os");
+const crypto = require("crypto");
 const express = require("express");
 const divia = require("divia-api");
 const GtfsRT = require("gtfs-realtime-bindings");
@@ -138,7 +143,7 @@ function securityHeaders(req, res, next) {
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("X-Frame-Options", "DENY");
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
-  res.setHeader("Permissions-Policy", "geolocation=(), camera=(), microphone=()");
+  res.setHeader("Permissions-Policy", "geolocation=(self), camera=(), microphone=()");
   next();
 }
 
@@ -934,13 +939,104 @@ app.use((err, req, res, next) => {
   res.status(status).json({ error, detail: status < 500 ? err.message : "erreur interne du serveur" });
 });
 
-// Les écouteurs sont posés en dehors de `app.listen` : un callback passé à
+/* ------------------------------------------------------------------ */
+/*  HTTPS                                                              */
+/* ------------------------------------------------------------------ */
+// Activé par défaut sur PORT : le navigateur n'accorde la géolocalisation
+// qu'à un contexte sécurisé. HTTPS=0 revient au HTTP (reverse proxy qui
+// termine lui-même le TLS, par exemple).
+function httpsEnabled(env = process.env) {
+  return !/^(0|false|no|off)$/i.test((env.HTTPS || "").trim());
+}
+
+/** subjectAltName du certificat : la machine locale, plus les noms de TLS_HOSTS. */
+function subjectAltNames(extraHosts = "") {
+  const hosts = ["localhost", "127.0.0.1", "::1", os.hostname(), ...extraHosts.split(",")];
+  return [...new Set(hosts.map((h) => h.trim()).filter((h) => /^[A-Za-z0-9.:_-]+$/.test(h)))]
+    .map((h) => (net.isIP(h) ? `IP:${h}` : `DNS:${h}`))
+    .join(",");
+}
+
+/** Vrai si le certificat existe, reste valide un jour et couvre les noms demandés. */
+function certificateUsable(certFile, keyFile, sanFile, san) {
+  try {
+    const cert = new crypto.X509Certificate(fs.readFileSync(certFile));
+    return (
+      fs.readFileSync(sanFile, "utf8") === san &&
+      Date.parse(cert.validTo) - Date.now() > 86_400_000 &&
+      cert.checkPrivateKey(crypto.createPrivateKey(fs.readFileSync(keyFile)))
+    );
+  } catch {
+    return false;
+  }
+}
+
+/** Certificat autosigné, réutilisé d'un démarrage à l'autre quand `dir` persiste. */
+function selfSignedCertificate(dir, san) {
+  const certFile = path.join(dir, "cert.pem");
+  const keyFile = path.join(dir, "key.pem");
+  const sanFile = path.join(dir, "san.txt");
+  if (!certificateUsable(certFile, keyFile, sanFile, san)) {
+    fs.mkdirSync(dir, { recursive: true });
+    for (const file of [certFile, keyFile, sanFile]) fs.rmSync(file, { force: true });
+    execFileSync(
+      "openssl",
+      ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-sha256", "-days", "397",
+        "-subj", "/CN=LineRelay", "-addext", `subjectAltName=${san}`,
+        "-keyout", keyFile, "-out", certFile],
+      { stdio: "pipe" }
+    );
+    fs.chmodSync(keyFile, 0o600);
+    fs.writeFileSync(sanFile, san);
+  }
+  return { cert: fs.readFileSync(certFile), key: fs.readFileSync(keyFile) };
+}
+
+/** Certificat fourni (TLS_CERT_FILE + TLS_KEY_FILE), sinon autosigné. */
+function tlsOptions(env = process.env) {
+  if (env.TLS_CERT_FILE || env.TLS_KEY_FILE) {
+    if (!env.TLS_CERT_FILE || !env.TLS_KEY_FILE) {
+      throw new Error("TLS_CERT_FILE et TLS_KEY_FILE vont de pair");
+    }
+    return { cert: fs.readFileSync(env.TLS_CERT_FILE), key: fs.readFileSync(env.TLS_KEY_FILE) };
+  }
+  const san = subjectAltNames(env.TLS_HOSTS);
+  try {
+    return selfSignedCertificate(env.TLS_DIR || path.join(__dirname, "certs"), san);
+  } catch (err) {
+    // Dossier en lecture seule (conteneur sans volume) : certificat temporaire.
+    if (!["EROFS", "EACCES", "EPERM"].includes(err.code) && !/(Read-only|Permission)/i.test(String(err.stderr))) throw err;
+    console.warn("[tls] dossier du certificat non inscriptible : certificat temporaire");
+    return selfSignedCertificate(fs.mkdtempSync(path.join(os.tmpdir(), "linerelay-tls-")), san);
+  }
+}
+
+/** Sonde de santé du conteneur (`node server.js --healthcheck`). */
+function healthcheck(port = PORT) {
+  const secure = httpsEnabled();
+  const request = (secure ? https : http).get(
+    // Appel local : le certificat autosigné n'a pas à être vérifié.
+    { host: "127.0.0.1", port, path: "/api/health", timeout: 4000, rejectUnauthorized: false },
+    (res) => process.exit(res.statusCode === 200 ? 0 : 1)
+  );
+  request.on("timeout", () => process.exit(1));
+  request.on("error", () => process.exit(1));
+}
+
+// Les écouteurs sont posés en dehors de `listen` : un callback passé à
 // `listen` serait aussi appelé en cas d'échec, avant que l'adresse existe.
 function start(port = PORT) {
-  const server = app.listen(port);
+  const secure = httpsEnabled();
+  let server;
+  try {
+    server = secure ? https.createServer(tlsOptions(), app) : http.createServer(app);
+  } catch (err) {
+    console.error(`Impossible de préparer le certificat TLS : ${err.message}. HTTPS=0 démarre en HTTP.`);
+    process.exit(1);
+  }
   server.on("listening", () => {
     // PORT=0 : le port réellement attribué n'est connu qu'ici.
-    console.log(`LineRelay → http://localhost:${server.address().port}`);
+    console.log(`LineRelay → ${secure ? "https" : "http"}://localhost:${server.address().port}`);
   });
   server.on("error", (err) => {
     if (err.code === "EADDRINUSE") {
@@ -952,16 +1048,23 @@ function start(port = PORT) {
     }
     process.exit(1);
   });
+  server.listen(port);
   return server;
 }
 
 // Lancé directement (`node server.js`) : on écoute. Chargé par les tests
 // (`require`) : rien ne démarre, ils pilotent `app` et les fonctions exportées.
-if (require.main === module) start();
+if (require.main === module) {
+  if (process.argv.includes("--healthcheck")) healthcheck();
+  else start();
+}
 
 module.exports = {
   app,
   start,
+  httpsEnabled,
+  subjectAltNames,
+  tlsOptions,
   HttpError,
   cached,
   storeSet,

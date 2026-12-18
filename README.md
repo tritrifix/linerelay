@@ -40,7 +40,7 @@ Aucune clé d'API n'est nécessaire.
 git clone git@github.com:tritrifix/linerelay.git
 cd linerelay
 make dev          # ou : docker compose up --build
-# puis ouvrir http://localhost:3000   (PORT=8080 make dev pour un autre port)
+# puis ouvrir https://localhost:3000  (PORT=8080 make dev pour un autre port)
 ```
 
 Le code est monté depuis l'hôte et le serveur redémarre à chaque sauvegarde
@@ -55,7 +55,7 @@ git clone git@github.com:tritrifix/linerelay.git
 cd linerelay
 npm install
 npm run build:traces    # télécharge le GTFS statique et génère public/traces.json
-npm start               # http://localhost:3000
+npm start               # https://localhost:3000
 ```
 
 `public/traces.json` n'est pas versionné : c'est un fichier **généré** à partir
@@ -89,6 +89,10 @@ fournisseur de flux sans toucher au code. Toutes ont une valeur par défaut.
 | `GTFS_STATIC_URL` | jeu de données GTFS statique utilisé par `npm run build:traces` |
 | `RATE_LIMIT_MAX` | requêtes `/api` autorisées par minute et par adresse IP (défaut `120`, réponse `429` au-delà) |
 | `CACHE_MAX_ENTRIES` | taille maximale du cache en mémoire (défaut `2000`) |
+| `HTTPS` | HTTPS sur `PORT`, activé par défaut ; `0` pour servir en HTTP |
+| `TLS_HOSTS` | noms ou adresses à ajouter au certificat autosigné, séparés par des virgules |
+| `TLS_CERT_FILE`, `TLS_KEY_FILE` | votre propre certificat, à la place de l'autosigné |
+| `TLS_DIR` | dossier du certificat autosigné (défaut : `certs/`) |
 | `TRUST_PROXY` | derrière un reverse proxy : nombre de proxys de confiance, pour limiter le débit par visiteur |
 
 Les variables propres à Docker (`HOST_PORT`, `TZ`, `LINERELAY_IMAGE`,
@@ -131,6 +135,22 @@ HOST_PORT=80 docker compose -f compose.prod.yaml up -d
 ```
 
 `PORT=0` laisse le système attribuer un port libre, affiché au démarrage.
+
+## HTTPS et « Me localiser »
+
+Le serveur répond en **HTTPS** sur `PORT` (3000 par défaut, pas 443), avec un
+certificat autosigné créé au premier démarrage. Le navigateur affiche un
+avertissement à la première visite : c'est attendu pour un certificat
+autosigné. Le bouton « Me localiser » centre la carte sur votre position, une
+fois par appui, sans suivi ; la position reste dans le navigateur.
+
+Derrière un reverse proxy, deux possibilités :
+
+- le proxy attaque `https://…:3000` sans vérifier le certificat (nginx :
+  `proxy_pass https://127.0.0.1:3000;`, la vérification étant désactivée par
+  défaut) ;
+- ou `HTTPS=0`, et le proxy termine seul le TLS. Le visiteur doit rester en
+  `https://`, sans quoi le navigateur refuse la localisation.
 
 ## Lancement et exploitation
 

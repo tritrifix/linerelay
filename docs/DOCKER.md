@@ -66,8 +66,12 @@ Détails utiles :
   Python par version exacte, et les actions GitHub par SHA. Dependabot
   (`.github/dependabot.yml`) propose les mises à jour chaque semaine ; le
   commit du dépôt de repli se met à jour à la main (voir le `Dockerfile`).
-- **Sonde de santé intégrée** : `HEALTHCHECK` interroge `/api/health` avec
-  Node, sans `curl` ni outil supplémentaire.
+- **Sonde de santé intégrée** : `HEALTHCHECK` lance `node server.js
+  --healthcheck`, qui interroge `/api/health` en HTTPS (ou en HTTP si
+  `HTTPS=0`). Les fichiers Compose s'appuient sur elle.
+- **HTTPS par défaut** sur `PORT`, certificat autosigné dans le volume `certs`.
+  Ajoutez `TLS_HOSTS` pour l'adresse du serveur ; `HTTPS=0` revient au HTTP
+  (voir le README, « HTTPS et « Me localiser » »).
 - **`node_modules` est élagué** par `docker/prune-node-modules.mjs` :
   `gtfs-realtime-bindings` déclare `protobufjs-cli` en dépendance normale, qui
   tire `jsdoc` et toute sa chaîne (`@babel`, `lodash`, `underscore`,
@@ -79,7 +83,7 @@ Détails utiles :
   ce qui serait supprimé sans rien toucher.
 - En production le conteneur tourne en **lecture seule**, sans capacité Linux
   (`cap_drop: ALL`), `no-new-privileges`, avec `/tmp` en mémoire et une limite
-  de 512 Mo de mémoire. L'application n'écrit rien sur disque : son cache et la
+  de 512 Mo de mémoire. L'application n'écrit que son certificat (volume `certs`) ; elle n'écrit rien d'autre sur disque : son cache et la
   mémoire des positions de véhicules vivent dans le processus.
 
 ## Développement local
@@ -106,7 +110,7 @@ de Windows par défaut. Chaque cible a un équivalent portable dans
 | `make build` | `npm run docker:build` | `docker build -t linerelay:dev .` (avec `make`, l'image s'appelle `ghcr.io/tritrifix/linerelay:dev`) |
 | `make deploy` | `npm run docker:deploy` | `docker compose -f compose.prod.yaml pull && … up -d` |
 
-La carte répond sur <http://localhost:3000>. Si ce port est déjà pris :
+La carte répond sur <https://localhost:3000> (certificat autosigné). Si ce port est déjà pris :
 
 ```bash
 PORT=8080 make dev                     # ou : PORT=8080 docker compose up --build
@@ -307,6 +311,7 @@ transmises par `env_file`.
 | `VELODI_FEED_URL`, `VELODI_ORG_ID` | application | couche vélos ; URL vide = désactivée |
 | `GTFS_STATIC_URL` | build et `build:traces` | jeu de données GTFS statique |
 | `RATE_LIMIT_MAX`, `CACHE_MAX_ENTRIES` | application | garde-fous de l'API (défauts `120` par minute et `2000` entrées) |
+| `HTTPS`, `TLS_HOSTS` | application | HTTPS par défaut (`0` : HTTP) ; noms ajoutés au certificat autosigné |
 | `TRUST_PROXY` | application | derrière un reverse proxy : nombre de proxys de confiance, pour limiter le débit par visiteur |
 
 ## Ce que Docker ne reprend pas

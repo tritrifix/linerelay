@@ -79,7 +79,7 @@ jobs:
             --cap-drop ALL --security-opt no-new-privileges \
             -p 3000:3000 linerelay:ci
           for i in $(seq 1 30); do
-            if curl -sf http://127.0.0.1:3000/api/health >/dev/null; then
+            if curl -skf https://127.0.0.1:3000/api/health >/dev/null; then
               echo "Sonde de santé OK"
               docker logs linerelay-check
               docker rm -f linerelay-check

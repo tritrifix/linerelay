@@ -39,26 +39,20 @@ services:
     restart: unless-stopped
     stop_grace_period: 10s
 
-    # L'application n'écrit rien sur disque : système de fichiers en lecture
+    # L'application n'écrit que son certificat (volume certs) : système de fichiers en lecture
     # seule, /tmp en mémoire pour le repli Python.
     read_only: true
     tmpfs:
       - /tmp:size=16m
+    # Certificat autosigné, conservé d'un déploiement à l'autre.
+    volumes:
+      - certs:/app/certs
     security_opt:
       - no-new-privileges:true
     cap_drop:
       - ALL
 
-    healthcheck:
-      test:
-        - CMD
-        - node
-        - -e
-        - "fetch('http://127.0.0.1:'+(process.env.PORT||3000)+'/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
-      interval: 30s
-      timeout: 5s
-      start_period: 10s
-      retries: 3
+    # Sonde de santé : celle de l'image (HEALTHCHECK du Dockerfile).
 
     # Garde-fous : l'application tient dans très peu de ressources.
     deploy:
@@ -71,3 +65,6 @@ services:
       options:
         max-size: "10m"
         max-file: "3"
+
+volumes:
+  certs:

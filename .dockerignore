@@ -51,3 +51,6 @@ docs
 .vscode
 *.swp
 .DS_Store
+
+# Certificat autosigné généré au démarrage (clé privée).
+certs/

@@ -60,8 +60,8 @@ smoke: build ## Construit puis vérifie /api/health sous les contraintes de la p
 	  --security-opt no-new-privileges -e PORT=$(PORT) -p $(HOST_PORT):$(PORT) $(IMAGE):$(TAG)
 	@echo "Attente de la sonde de santé…"
 	@for i in $$(seq 1 30); do \
-	  if curl -sf http://127.0.0.1:$(HOST_PORT)/api/health >/dev/null; then \
-	    echo "OK — http://127.0.0.1:$(HOST_PORT)"; \
+	  if curl -skf https://127.0.0.1:$(HOST_PORT)/api/health >/dev/null; then \
+	    echo "OK — https://127.0.0.1:$(HOST_PORT)"; \
 	    docker rm -f linerelay-smoke >/dev/null; exit 0; \
 	  fi; sleep 2; \
 	done; \
