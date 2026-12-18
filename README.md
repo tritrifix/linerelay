@@ -11,6 +11,10 @@ d'affichage. Une couche optionnelle montre les stations de vélos en libre-servi
 Le bouton « Me localiser » place votre position sur la carte, à la demande
 (voir [HTTPS et « Me localiser »](#https-et--me-localiser-)).
 
+La légende et la barre de sélection se réduisent pour dégager la carte. Le
+thème (système, clair ou sombre) se choisit dans le menu « Réglages » (⚙) ; ces réglages
+sont mémorisés dans le navigateur.
+
 Chaque véhicule en mouvement porte une **flèche de sens de marche**, et sa
 fiche indique sa destination et son cap en toutes lettres. La flèche est creuse
 quand le cap est estimé, et absente quand le véhicule est à l'arrêt ou que son
@@ -253,7 +257,7 @@ linerelay/
 │   ├── server.test.js     tests unitaires et HTTP, sources simulées
 │   ├── heading.test.js    cap des véhicules : calcul, index, réponse HTTP
 │   ├── https.test.js      certificat, démarrage, sonde de santé
-│   └── locate.test.js     bouton « Me localiser », DOM et Leaflet factices
+│   └── locate.test.js     bouton « Me localiser », thème et panneaux (DOM factice)
 ├── public/
 │   ├── index.html         page + menu déroulant + légende + Leaflet (CDN)
 │   ├── style.css

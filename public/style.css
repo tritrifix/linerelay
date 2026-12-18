@@ -1,8 +1,26 @@
 :root {
   --line: #ea619f; /* couleur d'attente ; remplacée par celle de la ligne choisie */
   --ink: #1c2230;
-  --panel: rgba(255, 255, 255, 0.96);
+  --panel: rgba(255, 255, 255, 0.8);
+  --panel-strong: rgba(255, 255, 255, 0.96);
+  --surface: #fff;
+  --muted: #5a6270;
+  --border: #d6dae2;
+  --hover: #f3f4f7;
+  color-scheme: light;
   --shadow: 0 4px 18px rgba(0, 0, 0, 0.18);
+}
+
+:root[data-theme="dark"] {
+  --ink: #e8eaf0;
+  --panel: rgba(28, 33, 45, 0.8);
+  --panel-strong: rgba(28, 33, 45, 0.96);
+  --surface: #2a3040;
+  --muted: #aab2c2;
+  --border: #434b5e;
+  --hover: #353c4f;
+  --shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
+  color-scheme: dark;
 }
 
 * {
@@ -52,8 +70,7 @@ body {
   border-radius: 999px;
   box-shadow: var(--shadow);
   font-weight: 600;
-  /* Ne passe jamais sous le panneau de statut (à droite) ni hors de l'écran. */
-  max-width: calc(100vw - 24px - 270px);
+  max-width: calc(100vw - 24px);
 }
 .badge {
   background: var(--line);
@@ -70,7 +87,7 @@ body {
 .service {
   font-size: 12px;
   font-weight: 600;
-  color: #5a6270;
+  color: var(--muted);
   white-space: nowrap;
 }
 .service:empty {
@@ -81,9 +98,9 @@ body {
   font: inherit;
   font-size: 13px;
   font-weight: 700;
-  color: #5a6270;
-  background: #fff;
-  border: 1px solid #d6dae2;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 999px;
   padding: 5px 12px;
   cursor: pointer;
@@ -91,7 +108,7 @@ body {
   transition: background 0.15s, color 0.15s, border-color 0.15s;
 }
 .toggle:hover {
-  background: #f3f4f7;
+  background: var(--hover);
 }
 .toggle.active {
   background: #f5a623;
@@ -102,8 +119,8 @@ body {
   font: inherit;
   font-weight: 600;
   color: var(--ink);
-  border: 1px solid #d6dae2;
-  background: #fff;
+  border: 1px solid var(--border);
+  background: var(--surface);
   border-radius: 8px;
   padding: 6px 10px;
   /* Se réduit pour laisser la place au badge et au bouton des retards. */
@@ -121,17 +138,20 @@ body {
 /* Indicateur de statut (haut droite) */
 .status {
   position: absolute;
-  top: 12px;
-  right: 12px;
+  left: 50%;
+  bottom: max(22px, calc(env(safe-area-inset-bottom) + 12px));
+  transform: translateX(-50%);
+  white-space: nowrap;
   z-index: 1000;
   display: flex;
   align-items: center;
   gap: 10px;
   background: var(--panel);
-  padding: 8px 14px;
-  border-radius: 12px;
+  padding: 6px 8px 6px 14px;
+  border-radius: 999px;
   box-shadow: var(--shadow);
-  max-width: 70vw;
+  max-width: calc(100vw - 24px);
+  font-size: 0.875rem;
 }
 .status .dot {
   width: 11px;
@@ -162,8 +182,8 @@ body {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  border: 1px solid #d6dae2;
-  background: #fff;
+  border: 1px solid var(--border);
+  background: var(--surface);
   color: var(--ink);
   font-size: 17px;
   line-height: 1;
@@ -171,7 +191,7 @@ body {
   transition: background 0.15s, transform 0.15s;
 }
 #refresh-btn:hover {
-  background: #f3f4f7;
+  background: var(--hover);
 }
 #refresh-btn:active {
   transform: scale(0.92);
@@ -185,7 +205,7 @@ body {
   }
 }
 .status-text small {
-  color: #5a6270;
+  color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
 
@@ -240,11 +260,11 @@ body {
 .lg-note {
   margin: 2px 0 0;
   padding-top: 6px;
-  border-top: 1px solid #e3e6ec;
+  border-top: 1px solid var(--border);
   max-width: 230px;
   font-size: 11px;
   line-height: 1.35;
-  color: #5a6270;
+  color: var(--muted);
 }
 
 /* Marqueur arrêt */
@@ -347,14 +367,14 @@ body {
   height: 14px;
 }
 .lg-sub {
-  color: #5a6270;
+  color: var(--muted);
   font-size: 12px;
 }
 .veh-dest {
   font-weight: 700;
 }
 .veh-note {
-  color: #5a6270;
+  color: var(--muted);
   font-size: 12px;
 }
 
@@ -381,17 +401,17 @@ body {
   background: #c9cdd4;
   color: var(--ink);
   border-style: dashed;
-  border-color: #5a6270;
+  border-color: var(--muted);
 }
 .velodi-num {
   font-weight: 600;
-  color: #5a6270;
+  color: var(--muted);
   font-size: 12px;
 }
 .velodi-stat {
   font-size: 13px;
   padding: 3px 0;
-  border-top: 1px solid #eee;
+  border-top: 1px solid var(--border);
 }
 
 /* Popup horaires */
@@ -405,11 +425,11 @@ body {
   justify-content: space-between;
   gap: 14px;
   padding: 4px 0;
-  border-top: 1px solid #eee;
+  border-top: 1px solid var(--border);
   font-size: 13px;
 }
 .passage .dir {
-  color: #333;
+  color: var(--ink);
 }
 .passage .when {
   font-weight: 700;
@@ -428,13 +448,13 @@ body {
   background: #b9bec7;
 }
 .popup-empty {
-  color: #5a6270;
+  color: var(--muted);
   font-size: 13px;
 }
 .popup-foot {
   margin-top: 6px;
   font-size: 11px;
-  color: #5a6270;
+  color: var(--muted);
 }
 
 /* Bouton « Me localiser » et position de l'utilisateur. */
@@ -445,7 +465,7 @@ body {
   height: 34px;
   padding: 0;
   color: var(--ink);
-  background: #fff;
+  background: var(--surface);
   border: 0;
   border-radius: 4px;
   cursor: pointer;
@@ -501,9 +521,8 @@ body {
   visibility: hidden;
 }
 
-/* Bouton de légende : n'apparaît que lorsque la légende est repliable. */
+/* Bouton de légende : réduit ou rouvre la légende sur tous les écrans. */
 .legend-toggle {
-  display: none;
   position: absolute;
   left: max(12px, env(safe-area-inset-left));
   bottom: max(22px, calc(env(safe-area-inset-bottom) + 12px));
@@ -516,7 +535,7 @@ body {
   font-weight: 700;
   color: var(--ink);
   background: var(--panel);
-  border: 1px solid #d6dae2;
+  border: 1px solid var(--border);
   border-radius: 999px;
   box-shadow: var(--shadow);
   cursor: pointer;
@@ -540,10 +559,6 @@ body {
   top: max(12px, env(safe-area-inset-top));
   left: max(12px, env(safe-area-inset-left));
 }
-.status {
-  top: max(12px, env(safe-area-inset-top));
-  right: max(12px, env(safe-area-inset-right));
-}
 .legend {
   left: max(12px, env(safe-area-inset-left));
   bottom: max(22px, calc(env(safe-area-inset-bottom) + 12px));
@@ -555,11 +570,6 @@ body {
   #topbar {
     right: max(12px, env(safe-area-inset-right));
     max-width: none;
-  }
-  .status {
-    top: calc(max(12px, env(safe-area-inset-top)) + 64px);
-    max-width: calc(100vw - 24px);
-    padding: 6px 12px;
   }
 }
 
@@ -573,25 +583,12 @@ body {
     gap: 8px;
     padding-right: 8px;
   }
-  .status {
-    left: max(12px, env(safe-area-inset-left));
-    right: auto;
-    top: calc(max(12px, env(safe-area-inset-top)) + 68px);
-  }
 }
 @media (max-width: 600px), (max-height: 500px) {
-  .legend-toggle {
-    display: block;
-  }
   .legend {
-    display: none;
-    bottom: calc(max(22px, env(safe-area-inset-bottom) + 12px) + 52px);
     max-height: calc(100dvh - 140px);
     overflow-y: auto;
     font-size: 0.8125rem;
-  }
-  .legend.open {
-    display: grid;
   }
 }
 
@@ -600,13 +597,7 @@ body {
 @media (max-height: 500px) {
   #topbar {
     right: auto;
-    max-width: calc(100% - 330px);
-  }
-  .status {
-    top: max(12px, env(safe-area-inset-top));
-    left: auto;
-    right: max(12px, env(safe-area-inset-right));
-    max-width: 300px;
+    max-width: calc(100% - 24px);
   }
 }
 
@@ -663,4 +654,193 @@ body {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Panneaux translucides, plus opaques quand on les consulte. */
+#topbar,
+.status,
+.legend,
+.legend-toggle {
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  transition: background-color 0.2s;
+}
+#topbar:hover,
+#topbar:focus-within,
+.status:hover,
+.status:focus-within,
+.legend:hover,
+.legend-toggle:hover {
+  background: var(--panel-strong);
+}
+.legend {
+  display: none;
+  bottom: calc(max(22px, env(safe-area-inset-bottom) + 12px) + 52px);
+}
+.legend.open {
+  display: grid;
+}
+
+/* Barre supérieure réduite : il reste le badge de la ligne et le bouton. */
+.icon-btn {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  font: inherit;
+  font-size: 1.1rem;
+  line-height: 1;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  cursor: pointer;
+}
+.icon-btn:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+#topbar.collapsed {
+  right: auto;
+}
+#topbar.collapsed #line-select,
+#topbar.collapsed #line-service,
+#topbar.collapsed #delays-toggle {
+  display: none;
+}
+@media (pointer: coarse), (max-width: 600px), (max-height: 500px) {
+  .icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* Thème sombre : mêmes tuiles OpenStreetMap, inversées par le navigateur. */
+[data-theme="dark"] .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(1.5) contrast(0.8);
+}
+[data-theme="dark"] .leaflet-container {
+  background: #1a1f2a;
+}
+[data-theme="dark"] .leaflet-popup-content-wrapper,
+[data-theme="dark"] .leaflet-popup-tip,
+[data-theme="dark"] .leaflet-bar a,
+[data-theme="dark"] .leaflet-container .leaflet-control-attribution {
+  color: var(--ink);
+  background: var(--surface);
+  border-color: var(--border);
+}
+[data-theme="dark"] .leaflet-container .leaflet-control-attribution a {
+  color: #8ab4f8;
+}
+/* Texte foncé conservé sur les fonds clairs (retards, pastilles vides). */
+[data-theme="dark"] .toggle.active,
+[data-theme="dark"] .delay-badge.late,
+[data-theme="dark"] .velodi-marker.empty,
+[data-theme="dark"] .velodi-marker.off {
+  color: #1c2230;
+}
+
+/* Flèches de sens : inversées, sinon la flèche pleine paraît creuse. */
+[data-theme="dark"] .veh-dir path,
+[data-theme="dark"] .lg-dir path {
+  fill: #fff;
+  stroke: #1c2230;
+}
+[data-theme="dark"] .veh-dir.est path,
+[data-theme="dark"] .lg-dir.est path {
+  fill: #1c2230;
+  stroke: #fff;
+}
+
+/* Téléphone : le statut passe au-dessus du bouton de légende. */
+@media (max-width: 700px) {
+  .status {
+    left: max(12px, env(safe-area-inset-left));
+    bottom: calc(max(22px, env(safe-area-inset-bottom) + 12px) + 52px);
+    max-width: calc(100vw - 90px);
+    transform: none;
+  }
+  .legend {
+    bottom: calc(max(22px, env(safe-area-inset-bottom) + 12px) + 112px);
+    max-height: calc(100dvh - 210px);
+    z-index: 1001;
+  }
+  .notice {
+    bottom: calc(max(22px, env(safe-area-inset-bottom) + 12px) + 112px);
+  }
+}
+
+/* Bouton et panneau des réglages. */
+.leaflet-bar .menu-btn {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  font-size: 1.25rem;
+  color: var(--ink);
+  background: var(--surface);
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.menu-btn:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+@media (pointer: coarse), (max-width: 600px), (max-height: 500px) {
+  .leaflet-container .leaflet-bar .menu-btn {
+    width: 44px;
+    height: 44px;
+  }
+}
+.menu {
+  position: absolute;
+  right: calc(max(10px, env(safe-area-inset-right)) + 56px);
+  bottom: max(22px, calc(env(safe-area-inset-bottom) + 12px));
+  z-index: 1003;
+  width: min(230px, calc(100vw - 90px));
+  padding: 12px 14px;
+  background: var(--panel-strong);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+.menu h2 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+.menu fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.menu legend {
+  padding: 0;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.menu label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  cursor: pointer;
+}
+.menu small {
+  color: var(--muted);
+}
+
+/* Entrées de légende : visibles seulement si l'élément est sur la carte. */
+.legend [data-for] {
+  display: none;
+}
+.legend.show-line [data-for="line"],
+.legend.show-velodi [data-for="velodi"],
+.legend.show-me [data-for="me"] {
+  display: block;
+}
+.legend:not(.show-line, .show-velodi, .show-me) .lg-note {
+  margin: 0;
+  padding: 0;
+  border: 0;
 }

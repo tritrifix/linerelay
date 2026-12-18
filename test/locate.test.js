@@ -16,6 +16,7 @@ function element() {
     textContent: "",
     style: {},
     value: "",
+    dataset: {},
     disabled: false,
     attributes: {},
     handlers: {},
@@ -33,12 +34,14 @@ function element() {
   };
 }
 
-function load({ secure = true, geolocation } = {}) {
+function load({ secure = true, geolocation, prefs = {}, dark = false, small = false } = {}) {
+  const stored = { ...prefs };
   const elements = new Map();
   const views = [];
   const drawn = [];
   const fetched = [];
   let button;
+  let menuButton;
 
   const layer = (kind, args) => {
     const self = new Proxy(
@@ -50,6 +53,7 @@ function load({ secure = true, geolocation } = {}) {
           if (name === "clearLayers") return () => ((drawn.length = 0), self);
           if (name === "setView") return (...a) => (views.push(a), self);
           if (name === "getZoom") return () => 13;
+          if (name === "on") return () => self;
           return () => self;
         },
       }
@@ -63,9 +67,10 @@ function load({ secure = true, geolocation } = {}) {
         return control;
       },
       DomUtil: {
-        create: (tag) => {
+        create: (tag, className) => {
           const el = element();
-          if (tag === "button") button = el;
+          if (className === "locate-btn") button = el;
+          if (className === "menu-btn") menuButton = el;
           return el;
         },
       },
@@ -85,9 +90,13 @@ function load({ secure = true, geolocation } = {}) {
       documentElement: element(),
       addEventListener() {},
     },
-    window: { isSecureContext: secure, addEventListener() {}, matchMedia: () => ({ matches: false }) },
+    window: { isSecureContext: secure, addEventListener() {}, matchMedia: (q) => ({ matches: q.includes("color-scheme") ? dark : small }) },
     navigator: { geolocation },
-    localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+    localStorage: {
+      getItem: (k) => stored[k] ?? null,
+      setItem: (k, v) => (stored[k] = v),
+      removeItem: (k) => delete stored[k],
+    },
     fetch: (url) => (fetched.push(url), new Promise(() => {})),
     setTimeout: () => 1,
     clearTimeout() {},
@@ -97,6 +106,12 @@ function load({ secure = true, geolocation } = {}) {
   vm.runInNewContext(SOURCE, context);
   return {
     click: () => button.handlers.click(),
+    el: (id) => context.document.getElementById(id),
+    press: (id) => context.document.getElementById(id).handlers.click(),
+    menuButton: () => menuButton,
+    choose: (value) => context.document.getElementById("theme-" + value).handlers.change(),
+    theme: () => context.document.documentElement.dataset.theme,
+    stored,
     button: () => button,
     notice: () => context.document.getElementById("notice").textContent,
     views,
@@ -163,4 +178,70 @@ test("page non sécurisée ou navigateur sans géolocalisation : message, aucune
   const missing = load();
   missing.click();
   assert.match(missing.notice(), /ne permet pas/);
+});
+
+test("thème : système par défaut, puis choix clair ou sombre mémorisé", () => {
+  const ui = load({ dark: true });
+  assert.strictEqual(ui.theme(), "dark");
+  assert.strictEqual(ui.el("theme-auto").checked, true);
+  ui.choose("light");
+  assert.strictEqual(ui.theme(), "light");
+  assert.strictEqual(ui.stored["linerelay.theme"], "light");
+  ui.choose("auto");
+  assert.strictEqual(ui.theme(), "dark");
+  const again = load({ prefs: { "linerelay.theme": "dark" } });
+  assert.strictEqual(again.theme(), "dark");
+  assert.strictEqual(again.el("theme-dark").checked, true);
+  assert.strictEqual(load({ prefs: { "linerelay.theme": "inconnu" } }).theme(), "light");
+});
+
+test("menu des réglages : fermé au départ, ouvert puis refermé par son bouton", () => {
+  const ui = load();
+  assert.strictEqual(ui.el("menu").hidden, true);
+  ui.menuButton().handlers.click();
+  assert.strictEqual(ui.el("menu").hidden, false);
+  assert.strictEqual(ui.menuButton().attributes["aria-expanded"], "true");
+  ui.menuButton().handlers.click();
+  assert.strictEqual(ui.el("menu").hidden, true);
+});
+
+test("légende : ouverte sur grand écran, fermée sur petit, choix mémorisé", () => {
+  const big = load();
+  assert.strictEqual(big.el("legend").classList.contains("open"), true);
+  big.press("legend-toggle");
+  assert.strictEqual(big.stored["linerelay.legend"], "closed");
+  assert.strictEqual(load({ small: true }).el("legend").classList.contains("open"), false);
+  assert.strictEqual(load({ small: true, prefs: { "linerelay.legend": "open" } }).el("legend").classList.contains("open"), true);
+});
+
+test("barre supérieure : réduction et réouverture mémorisées", () => {
+  const ui = load();
+  ui.press("topbar-toggle");
+  assert.strictEqual(ui.el("topbar").classList.contains("collapsed"), true);
+  assert.strictEqual(ui.el("topbar-toggle").attributes["aria-expanded"], "false");
+  const again = load({ prefs: ui.stored });
+  assert.strictEqual(again.el("topbar").classList.contains("collapsed"), true);
+  again.press("topbar-toggle");
+  assert.strictEqual(again.el("topbar").classList.contains("collapsed"), false);
+});
+
+test("légende : seulement ce qui est affiché sur la carte", () => {
+  const shown = (ui) => ["line", "velodi", "me"].filter((k) => ui.el("legend").classList.contains("show-" + k));
+  const geo = fakeGeolocation();
+  const ui = load({ geolocation: geo });
+  assert.deepStrictEqual(shown(ui), []);
+  ui.click();
+  geo.calls[0].ok(POSITION);
+  assert.deepStrictEqual(shown(ui), ["me"]);
+});
+
+test("légende : chaque entrée est rattachée au bon affichage", () => {
+  const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
+  const entries = html.match(/<div data-for="[a-z]+"[\s\S]*?<\/div>/g);
+  const kind = (text) => entries.find((e) => e.includes(text)).match(/data-for="([a-z]+)"/)[1];
+  for (const text of ["lg-line", "lg-stop", "lg-bus", "Flèche pleine", "Flèche creuse", "Sans flèche"]) {
+    assert.strictEqual(kind(text), "line", text);
+  }
+  assert.strictEqual(kind("lg-velodi"), "velodi");
+  assert.strictEqual(kind("lg-me"), "me");
 });

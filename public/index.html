@@ -27,6 +27,7 @@
       </select>
       <span id="line-service" class="service"></span>
       <button id="delays-toggle" class="toggle" type="button" aria-pressed="false" title="Afficher les retards">⏱ Retards</button>
+      <button id="topbar-toggle" class="icon-btn" type="button" aria-expanded="true" aria-label="Réduire la barre" title="Réduire la barre">‹</button>
     </header>
 
     <main>
@@ -42,24 +43,34 @@
       <button id="refresh-btn" type="button" title="Actualiser les positions maintenant" aria-label="Actualiser maintenant">↻</button>
     </div>
 
+    <div id="menu" class="menu" role="dialog" aria-labelledby="menu-title" hidden>
+      <h2 id="menu-title">Réglages</h2>
+      <fieldset>
+        <legend>Thème</legend>
+        <label><input type="radio" name="theme" id="theme-auto" value="auto" /> Système <small>suit l'appareil</small></label>
+        <label><input type="radio" name="theme" id="theme-light" value="light" /> Clair</label>
+        <label><input type="radio" name="theme" id="theme-dark" value="dark" /> Sombre</label>
+      </fieldset>
+    </div>
+
     <div id="notice" class="notice" role="alert"></div>
 
     <button id="legend-toggle" class="legend-toggle" type="button" aria-expanded="false" aria-controls="legend">ⓘ Légende</button>
     <div id="legend" class="legend">
-      <div><span class="lg-line"></span> Tracé de la ligne</div>
-      <div><span class="lg-stop"></span> Arrêt</div>
-      <div><span class="lg-bus"></span> Véhicule temps réel</div>
-      <div>
+      <div data-for="line"><span class="lg-line"></span> Tracé de la ligne</div>
+      <div data-for="line"><span class="lg-stop"></span> Arrêt</div>
+      <div data-for="line"><span class="lg-bus"></span> Véhicule temps réel</div>
+      <div data-for="line">
         <span class="lg-dir"><svg viewBox="0 0 18 14" aria-hidden="true" focusable="false"><path d="M9 1.5 16.5 12.5 9 9.2 1.5 12.5Z" /></svg></span>
         Flèche pleine : sens de marche du véhicule
       </div>
-      <div>
+      <div data-for="line">
         <span class="lg-dir est"><svg viewBox="0 0 18 14" aria-hidden="true" focusable="false"><path d="M9 1.5 16.5 12.5 9 9.2 1.5 12.5Z" /></svg></span>
         Flèche creuse : sens estimé
       </div>
-      <div class="lg-sub">Sans flèche : véhicule à l'arrêt ou sens inconnu.</div>
-      <div><span class="lg-velodi"></span> Station DiviaVélodi (vélos dispo)</div>
-      <div><span class="lg-me"></span> Ma position (bouton « Me localiser »)</div>
+      <div data-for="line" class="lg-sub">Sans flèche : véhicule à l'arrêt ou sens inconnu.</div>
+      <div data-for="velodi"><span class="lg-velodi"></span> Station DiviaVélodi (vélos dispo)</div>
+      <div data-for="me"><span class="lg-me"></span> Ma position (bouton « Me localiser »)</div>
       <p class="lg-note">Projet indépendant, non affilié à Divia ni à Keolis. Données open data.</p>
     </div>
 
